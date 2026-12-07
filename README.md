@@ -6,6 +6,9 @@ Personal site, hand-built static HTML/Tailwind (no Jekyll, no build step —
 - `index.html` — homepage: about, projects, publications, contact
 - `agentic-hil/` — interactive walkthrough demo for the *Agentic HIL*
   project (ECCE 2026)
+- `pe-control/` — *Control for PE* interactive lab: seven self-contained
+  browser experiments used in class (V06i build; frozen copy under
+  `pe-control/v06i/`)
 
 ## Local preview
 
