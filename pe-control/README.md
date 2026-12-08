@@ -61,3 +61,11 @@ Mobile layout: primary waveform, then controls, then remaining waveforms. Model 
 
 ## V06i-r1 (deployed build)
 Label and navigation only; no model or numerical change. Page labels read "Experiment NN · Slide MM" with NN taken from the V05e slide number, so they match the deck's "Interactive experiment NN" (the lab lists PID before the LC filter, which inverts deck order for 02/03). "Next experiment" follows NN, and the index tiles are sorted by NN. The frozen, byte-identical V06i release is published at `/pe-control/v06i/`.
+
+## V06i-r2
+Experiment 01 shows the open-loop conversion ratio as a live readout above the waveforms:
+`Vo = D·Vin` (ideal), the same value divided by the series-resistance divider `R/(R+Rs)`,
+`IL = Vo/R`, and the duty needed for 5 V at the current input. Numbers follow the post-event
+operating point of the selected step, so the readout equals the steady state of the "Fixed duty"
+trace. Presentation only; the simulation is unchanged. Added to answer the gap between the
+conversion-ratio slide and the design exercises in Control_for_PE_V05e.
