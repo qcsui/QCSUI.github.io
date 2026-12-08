@@ -69,3 +69,9 @@ Experiment 01 shows the open-loop conversion ratio as a live readout above the w
 operating point of the selected step, so the readout equals the steady state of the "Fixed duty"
 trace. Presentation only; the simulation is unchanged. Added to answer the gap between the
 conversion-ratio slide and the design exercises in Control_for_PE_V05e.
+
+## V06i-r3
+Experiment 04 draws the nominal PI (Kp 0.01626, Ki 204.28, R = 1 Ω) as a grey dashed reference
+behind the loop gain, the loop phase and the step response, with a legend that quotes its
+crossover and phase margin (1000 Hz / 70.5°). Without a reference the margins move but nothing
+shows by how much. Presentation only.
