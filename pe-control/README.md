@@ -48,7 +48,7 @@ Chapter 3 adds switching/averaged comparison, L/C/R/duty controls and ripple zoo
 Chapter 4 links Bode plots, all detected sign-changing gain crossings, phase crossing gain margins, Routh test, and unsaturated step response. No claim of digital stability.
 
 ## V06f
-Chapter 5 compares fixed duty, voltage PI, and cascaded average-current PI; same initial equilibrium, optional series resistance, current-reference limit, shared disturbance. Peak is averaged current, not switch current. Cascaded gains: outer Kp=0.3 A/V, Ki=1000 A/(V s); inner Kp=0.12 duty/A, Ki=300 duty/(A s), plus (v+Rs*i)/Vin feedforward.
+Chapter 5 compares fixed duty, voltage PI, and cascaded average-current PI; same initial equilibrium, optional series resistance, current-reference limit, shared disturbance. Peak is averaged current, not switch current. Cascaded gains are user sliders and default to outer Kp=1.5 A/V, Ki=10000 A/(V s); inner Kp=0.3 duty/A, Ki=1500 duty/(A s), plus (v+Rs*i)/Vin feedforward.
 
 ## V06g
 Chapter 6 adds ideal 0-6 V ADC quantization, integer PWM counter and compare, and illustrative sequential/parallel execution. Timing excludes I/O; no specific chip benchmark.
@@ -75,6 +75,15 @@ Experiment 04 draws the nominal PI (Kp 0.01626, Ki 204.28, R = 1 Ω) as a grey d
 behind the loop gain, the loop phase and the step response, with a legend that quotes its
 crossover and phase margin (1000 Hz / 70.5°). Without a reference the margins move but nothing
 shows by how much. Presentation only.
+
+## V06i-r6
+The cascaded controller was tuned far too slowly to show any benefit: at Kp,o = 0.3 A/V and Ki,o = 1000 A/(V s)
+a 0.5 V error only raised the current command by 0.15 A, so a +1 A load step gave a 693 mV dip and 3.50 ms
+recovery, worse than the voltage PI. All four cascaded gains are now sliders (green, grouped under their loop),
+defaulting to outer 1.5 A/V and 10000 A/(V s), inner 0.3 duty/A and 1500 duty/(A s). That gives 340 mV and
+0.51 ms against 495 mV and 1.03 ms for the voltage PI, with a lower peak current (6.00 A vs 6.54 A), so the
+page finally matches cascaded > voltage PI > fixed duty. A preset restores the old slow gains for comparison.
+Also repairs a mojibake pass that had corrupted every non-ASCII label (µ, Ω, °, ·, −, Δ) in app.js.
 
 ## V06i-r5
 Experiment 05 shows how the cascade is built instead of assuming it: a block diagram (voltage PI → current

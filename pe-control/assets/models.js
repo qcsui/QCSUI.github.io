@@ -122,8 +122,8 @@ export function loadLab(s,mode){
    const e=5-v;
    if(mode==='Voltage PI'){const u=q+s.kp*e;d=clamp(u,0,1);if(u===d||(u>d&&e<0)||(u<d&&e>0))q+=s.ki*Ts*e;}
    if(mode==='Cascaded PI'){
-    const raw=5+iv+.3*e,iref=clamp(raw,0,s.limit);if(raw===iref||(raw>iref&&e<0)||(raw<iref&&e>0))iv+=1000*Ts*e;
-    const ec=iref-i,u=(v+rs*i)/24+.12*ec+ii;d=clamp(u,0,1);if(u===d||(u>d&&ec<0)||(u<d&&ec>0))ii+=300*Ts*ec;
+    const raw=5+iv+(s.kpo??1.5)*e,iref=clamp(raw,0,s.limit);if(raw===iref||(raw>iref&&e<0)||(raw<iref&&e>0))iv+=(s.kio??1e4)*Ts*e;
+    const ec=iref-i,u=(v+rs*i)/24+(s.kpi??.3)*ec+ii;d=clamp(u,0,1);if(u===d||(u>d&&ec<0)||(u<d&&ec>0))ii+=(s.kii??1500)*Ts*ec;
    }
    out.push({t:k/1000,v,i,d:d*100,load:5+load});
   }
