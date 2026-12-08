@@ -76,6 +76,13 @@ behind the loop gain, the loop phase and the step response, with a legend that q
 crossover and phase margin (1000 Hz / 70.5°). Without a reference the margins move but nothing
 shows by how much. Presentation only.
 
+## V06i-r5
+Experiment 05 shows how the cascade is built instead of assuming it: a block diagram (voltage PI → current
+reference limit → current PI → PWM → Buck, with the two feedback paths) and the two control laws, plus one
+line on why the inner loop is closed on the inductor current. The sliders now carry the colour of the loop
+they act on — Kp and Ki are orange (voltage PI), the current-reference limit is green (cascaded PI), and the
+plant controls stay neutral — so a reader can tell which knob moves which trace. Presentation only.
+
 ## V06i-r4
 Experiment 04 gains a control-delay slider (0–300 µs, default 15 µs) and a second step-response
 trace. Blue is the same gains with zero delay; red carries the delay that sensing, computation

@@ -18,3 +18,13 @@ body[data-lab="5"] .layout>section:first-child,body[data-lab="6"] .layout>sectio
 .model-note{margin-top:12px;color:var(--muted);font-size:12px}.model-note summary{cursor:pointer}.control label{flex-wrap:wrap}.metric strong{overflow-wrap:anywhere}#primary-graph svg{max-height:230px}
 .readout{display:flex;flex-wrap:wrap;gap:3px 14px;padding:7px 10px;margin:6px 0 8px;border-left:3px solid #0074a8;background:#f2f7fa;font-size:12px;color:#17405c}.readout span{white-space:nowrap}.readout b{font-variant-numeric:tabular-nums}.readout .eq{font-weight:700;color:#005b91}
 @media(max-width:680px){body[data-lab] .layout{display:flex;flex-direction:column;gap:8px}body[data-lab] .layout>section:first-child{display:contents}body[data-lab] .presets{order:0;width:100%;margin:0}body[data-lab] #metrics{order:1;width:100%;margin:0}body[data-lab] #primary-graph{order:2;width:100%;background:white;padding:8px;border-radius:10px}body[data-lab] .layout>section:nth-child(2){order:3;width:100%;min-width:0}body[data-lab] #graph{order:4;width:100%;background:white;padding:8px;border-radius:10px}body[data-lab] #primary-graph svg{max-height:210px}body[data-lab] #controls{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-lab] .control{min-width:0}body[data-lab] .control select{max-width:100%}}
+
+.control.tone-vpi label{color:#a35a12}.control.tone-vpi input[type=range]{accent-color:#d47a25}
+.control.tone-casc label{color:#0f6b4d}.control.tone-casc input[type=range]{accent-color:#19805e}
+.ctl-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.ctl-dot.vpi{background:#d47a25}.ctl-dot.casc{background:#19805e}
+.cascade{margin-top:10px}
+.cascade-scroll{overflow-x:auto}
+.cascade svg{width:100%;min-width:520px;max-width:680px;height:auto;display:block;margin:4px 0 8px}
+.cascade p{font-size:12.5px;line-height:1.55;margin:6px 0;color:#17405c}
+.cascade p b{color:#142d40}
