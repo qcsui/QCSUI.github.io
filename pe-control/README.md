@@ -75,3 +75,13 @@ Experiment 04 draws the nominal PI (Kp 0.01626, Ki 204.28, R = 1 Ω) as a grey d
 behind the loop gain, the loop phase and the step response, with a legend that quotes its
 crossover and phase margin (1000 Hz / 70.5°). Without a reference the margins move but nothing
 shows by how much. Presentation only.
+
+## V06i-r4
+Experiment 04 gains a control-delay slider (0–300 µs, default 15 µs) and a second step-response
+trace. Blue is the same gains with zero delay; red carries the delay that sensing, computation
+and the PWM update impose. The delay enters the loop gain as `e^(-jωτ)`, so it is a real
+transport delay, not a shifted reference: the red trace changes shape, it does not slide right.
+Tiles follow the delayed loop and add a delay budget (`PM / (360°·fc)`), with the zero-delay
+margin quoted underneath. Verified: PM 70.5° at 0 µs, 65.1° at 15 µs, 34.5° at 100 µs, sign
+change at about 196 µs, which matches the quoted budget. Gain margin drops from 20 dB to
+10.7 dB at 15 µs because the −180° crossing moves to a higher-gain frequency.

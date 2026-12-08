@@ -15,7 +15,7 @@ export function response(p={}){
   const [a,b]=deriv(i,v,d,load),[c,e]=deriv(i+a*dt/2,v+b*dt/2,d,load);i+=c*dt;v+=e*dt;
  }return out;
 }
-export function loop(f,p){let w=2*Math.PI*f,a=1-p.L*p.C*w*w,b=p.L/p.R*w, c=p.kp,d=-p.ki/w;return {gain:20*Math.log10(p.vin*Math.hypot(c,d)/Math.hypot(a,b)),phase:(Math.atan2(d,c)-Math.atan2(b,a))*180/Math.PI};}
+export function loop(f,p){let w=2*Math.PI*f,a=1-p.L*p.C*w*w,b=p.L/p.R*w,c=p.kp,d=-p.ki/w,tau=p.delay||0;return {gain:20*Math.log10(p.vin*Math.hypot(c,d)/Math.hypot(a,b)),phase:(Math.atan2(d,c)-Math.atan2(b,a))*180/Math.PI-tau*w*180/Math.PI};}
 export function margins(p){let a=[];for(let j=0;j<=800;j++){let f=10**(1+j*4/800);a.push({f,...loop(f,p)})}let crossings=[];for(let j=1;j<a.length;j++)if(a[j-1].gain*a[j].gain<0 || (a[j].gain===0 && a[j-1].gain!==0)){let x=a[j-1],y=a[j],r=-x.gain/(y.gain-x.gain);crossings.push({f:x.f*(y.f/x.f)**r,pm:180+x.phase+r*(y.phase-x.phase)})}return {a,crossings,stable:(p.kp>=0&&p.ki>0&&p.ki<(1+p.vin*p.kp)/(p.R*p.C*p.vin))};}
 export function hardware(vin,bits,clock,fs,compute,channels){let N=Math.max(1,Math.round(clock*1000/fs)),cmp=Math.round(5/vin*N);return {N,cmp,v:vin*cmp/N,lsb:6000/2**bits,period:1000/fs,time:compute*channels};}
 
@@ -84,20 +84,32 @@ export function compareBuck(s){
 }
 
 // Chapter 04: continuous ideal loop and unsaturated small-signal step.
+// delay = transport delay of the control path (sensing + computation + PWM update), in seconds.
 export function stabilityLab(s){
- const p={...base,...s},v=margins(p),P=p.vin*p.kp,I=p.vin*p.ki,A=p.L*p.C,B=p.L/p.R;
- // Routh-Hurwitz, PI cubic (or P-only quadratic after cancelling integrator).
- const stable=p.ki===0?true:B*(1+P)>A*I;
- const dt=1e-6,N=12000;let x=0,i=0,q=0,out=[],diverged=false;
+ const p={...base,...s},tau=p.delay||0,v=margins(p),P=p.vin*p.kp,I=p.vin*p.ki,A=p.L*p.C,B=p.L/p.R;
+ // Routh-Hurwitz ignores the transport delay, so only trust it at tau = 0.
+ const routh=p.ki===0?true:B*(1+P)>A*I;
+ const stable=tau>0?(v.crossings.length>0&&v.crossings[0].pm>0):routh;
+ const dt=1e-6,N=12000,dS=Math.round(tau/dt);
+ let x=0,i=0,q=0,buf=[],out=[],diverged=false;
+ let xi=0,ii=0,qi=0,outIdeal=[];
  for(let k=0;k<=N;k++){
-  const r=k<1000?0:.2; if(k%20===0)out.push({t:k/1000,v:5+x,r:5+r});
-  if(Math.abs(x)>100||!Number.isFinite(x)){diverged=true;break;}
-  const deriv=(i,x,q)=>[(p.vin*(p.kp*(r-x)+q)-x)/p.L,(i-x/p.R)/p.C,p.ki*(r-x)];
-  let a=deriv(i,x,q),b=deriv(i+a[0]*dt/2,x+a[1]*dt/2,q+a[2]*dt/2);i+=b[0]*dt;x+=b[1]*dt;q+=b[2]*dt;
+  const r=k<1000?0:.2;
+  if(k%20===0){out.push({t:k/1000,v:5+x,r:5+r});outIdeal.push({t:k/1000,v:5+xi,r:5+r});}
+  if(Math.abs(x)>100||!Number.isFinite(x)||Math.abs(xi)>100||!Number.isFinite(xi)){diverged=true;break;}
+  // real loop: what the controller computes now is applied dS samples later
+  const u=p.kp*(r-x)+q;q+=p.ki*(r-x)*dt;
+  buf.push(u);const ua=buf.length>dS?buf.shift():0;
+  const di=(p.vin*ua-x)/p.L,dx=(i-x/p.R)/p.C,im=i+di*dt/2,xm=x+dx*dt/2;
+  i+=((p.vin*ua-xm)/p.L)*dt;x+=((im-xm/p.R)/p.C)*dt;
+  // ideal loop: zero control delay, same gains
+  const ui=p.kp*(r-xi)+qi;qi+=p.ki*(r-xi)*dt;
+  const dii=(p.vin*ui-xi)/p.L,dxi=(ii-xi/p.R)/p.C,iim=ii+dii*dt/2,xim=xi+dxi*dt/2;
+  ii+=((p.vin*ui-xim)/p.L)*dt;xi+=((iim-xim/p.R)/p.C)*dt;
  }
  // Detect every sign-changing 0 dB crossing within plotted band.
  let phaseCross=[];for(let j=1;j<v.a.length;j++){let a=v.a[j-1],b=v.a[j];if((a.phase+180)*(b.phase+180)<0 || (b.phase===-180 && a.phase!==-180)){let f=-(a.phase+180)/(b.phase-a.phase);phaseCross.push(-(a.gain+f*(b.gain-a.gain)));}}
- return {...v,stable,out,diverged,phaseCross};
+ return {...v,stable,out,outIdeal,diverged,phaseCross};
 }
 
 // Chapter 05: same load event, same initial equilibrium, sampled voltage PI or cascaded average current PI.
